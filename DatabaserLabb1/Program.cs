@@ -58,10 +58,33 @@ namespace DatabaserLabb1
             }
             var valdBok = VäljBok(context);
 
-            if (valdBok != null)
+            if (valdBok is null)
             {
-                Console.WriteLine($"Du valde: {valdBok.Titel}");
+                return;
             }
+            Console.WriteLine($"\nVilken butik ska få {valdBok.Titel}?"); 
+
+            foreach (var butik in butiker)
+            {
+                Console.WriteLine($"{butik.Id}. {butik.ShopName}");
+            }
+
+            Console.Write("Ange butikens ID: ");
+
+            if (!int.TryParse(Console.ReadLine(), out int butikId))
+            {
+                Console.WriteLine("Ange ett heltal.");
+                return;
+            }
+
+            var valdButik = butiker.FirstOrDefault(butik => butik.Id == butikId);
+
+            if (valdButik is null)
+            {
+                Console.WriteLine("Butiken finns inte.");
+                return;
+            }
+            Console.WriteLine($"Du valde {valdBok.Titel} till {valdButik.ShopName}.");
         }
     }
 }
