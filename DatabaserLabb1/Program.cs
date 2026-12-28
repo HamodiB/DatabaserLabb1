@@ -11,8 +11,9 @@ namespace DatabaserLabb1
             bool skapad = context.Database.EnsureCreated();
             Console.WriteLine("Databas eller tabeller skapades: " + skapad);
 
-
-            var butiker = context.Shops.OrderBy(shop => shop.Id).ToList();
+            static void VisaLagersaldo(BookstoreContext context)
+            {
+                var butiker = context.Shops.OrderBy(shop => shop.Id).ToList();
 
             foreach (var butik in butiker)
             {
@@ -34,12 +35,36 @@ namespace DatabaserLabb1
                     Console.WriteLine($"  {rad.Titel}: {rad.Amount} st");
                 }
             }
-
-            var valdBok = VäljBok(context);
-
-            if (valdBok is not null)
+            }
+            while (true)
             {
-                ÄndraLager(context, valdBok);
+                Console.WriteLine("\n1. Visa lagersaldo");
+                Console.WriteLine("2. Lägg till eller ta bort exemplar");
+                Console.WriteLine("3. Avsluta");
+                Console.Write("Ditt val: ");
+
+                switch (Console.ReadLine())
+                {
+                    case "1":
+                        VisaLagersaldo(context);
+                        break;
+
+                    case "2":
+                        var valdBok = VäljBok(context);
+                        if (valdBok is not null)
+                        {
+                            ÄndraLager(context, valdBok);
+                        }
+                        break;
+
+                    case "3":
+                    case null:
+                        return;
+
+                    default:
+                        Console.WriteLine("Välj 1, 2 eller 3.");
+                        break;
+                }
             }
 
             static Book? VäljBok(BookstoreContext context)
