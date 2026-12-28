@@ -34,6 +34,14 @@ namespace DatabaserLabb1
                     Console.WriteLine($"  {rad.Titel}: {rad.Amount} st");
                 }
             }
+
+            var valdBok = VäljBok(context);
+
+            if (valdBok is not null)
+            {
+                ÄndraLager(context, valdBok);
+            }
+
             static Book? VäljBok(BookstoreContext context)
             {
                 var böcker = context.Books.OrderBy(bok => bok.Titel).ToList();
@@ -57,9 +65,9 @@ namespace DatabaserLabb1
                 return null;
             }
 
-            static void LäggTillILager(BookstoreContext context, Book bok)
+            static void ÄndraLager(BookstoreContext context, Book bok)
             {
-                Console.WriteLine($"\nVilken butik ska få {bok.Titel}?");
+                Console.WriteLine($"\nVälj en butik {bok.Titel}");
 
                 foreach (var butik in context.Shops.OrderBy(butik => butik.Id))
                 {
@@ -80,7 +88,7 @@ namespace DatabaserLabb1
                     return;
                 }
 
-                Console.Write("Hur många exemplar vill du lägga till? ");
+                Console.Write("Hur många exemplar vill du hantera? ");
                 if (!int.TryParse(Console.ReadLine(), out int antal) || antal < 1)
                 {
                     Console.WriteLine("Ange minst ett exemplar.");
@@ -89,30 +97,53 @@ namespace DatabaserLabb1
 
                 var lagerpost = context.Stocks.Find(butikId, bok.ISBN13);
 
-                if (lagerpost is null)
-                {
-                    lagerpost = new Stock
-                    {
-                        ShopId = butikId,
-                        BookId = bok.ISBN13,
-                        Amount = antal
-                    };
+                Console.WriteLine("1. Lägg till");
+                Console.WriteLine("2. Ta bort");
+                Console.Write("Ditt val: ");
+                string? val = Console.ReadLine();
 
-                    context.Stocks.Add(lagerpost);
+                int saldo = lagerpost?.Amount ?? 0;
+
+                if (val == "1")
+                {
+                    saldo += antal;
+                }
+                else if (val == "2")
+                {
+                    if (antal > saldo)
+                    {
+                        Console.WriteLine($"Det finns bara {saldo} exemplar i butiken.");
+                        return;
+                    }
+
+                    saldo -= antal;
                 }
                 else
                 {
-                    lagerpost.Amount += antal;
+                    Console.WriteLine("Välj 1 eller 2.");
+                    return;
+                }
+
+                if (lagerpost is null)
+                {
+                    context.Stocks.Add(new Stock
+                    {
+                        ShopId = butikId,
+                        BookId = bok.ISBN13,
+                        Amount = saldo
+                    });
+                }
+                else if (saldo == 0)
+                {
+                    context.Stocks.Remove(lagerpost);
+                }
+                else
+                {
+                    lagerpost.Amount = saldo;
                 }
 
                 context.SaveChanges();
-                Console.WriteLine($"{valdButik.ShopName}: {bok.Titel} – {lagerpost.Amount} st");
-            }
-            var valdBok = VäljBok(context);
-
-            if (valdBok is not null)
-            {
-                LäggTillILager(context, valdBok);
+                Console.WriteLine($"{valdButik.ShopName}: {bok.Titel} – {saldo} st kvar.");
             }
         }
     }
