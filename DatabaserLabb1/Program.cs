@@ -86,13 +86,13 @@ namespace DatabaserLabb1
                     return böcker[nummer - 1];
                 }
 
-                Console.WriteLine("Boken exsisterar inte.");
+                Console.WriteLine("Ogiltigt val.");
                 return null;
             }
 
             static void ÄndraLager(BookstoreContext context, Book bok)
             {
-                Console.WriteLine($"\nVälj en butik {bok.Titel}");
+                Console.WriteLine($"\nVälj butik för {bok.Titel}");
 
                 foreach (var butik in context.Shops.OrderBy(butik => butik.Id))
                 {
@@ -113,7 +113,7 @@ namespace DatabaserLabb1
                     return;
                 }
 
-                Console.Write("Hur många exemplar vill du hantera? ");
+                Console.Write("Ange antal exemplar: ");
                 if (!int.TryParse(Console.ReadLine(), out int antal) || antal < 1)
                 {
                     Console.WriteLine("Ange minst ett exemplar.");
