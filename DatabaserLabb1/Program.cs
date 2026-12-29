@@ -112,22 +112,27 @@ namespace DatabaserLabb1
                     Console.WriteLine("Butiken finns inte.");
                     return;
                 }
+                var lagerpost = context.Stocks.Find(butikId, bok.ISBN13);
 
+                int saldo = lagerpost?.Amount ?? 0;
+
+                Console.WriteLine($"{valdButik.ShopName} har {saldo} exemplar av {bok.Titel}.");
                 Console.Write("Ange antal exemplar: ");
+
                 if (!int.TryParse(Console.ReadLine(), out int antal) || antal < 1)
                 {
                     Console.WriteLine("Ange minst ett exemplar.");
                     return;
                 }
 
-                var lagerpost = context.Stocks.Find(butikId, bok.ISBN13);
+                
 
                 Console.WriteLine("1. Lägg till");
                 Console.WriteLine("2. Ta bort");
                 Console.Write("Ditt val: ");
                 string? val = Console.ReadLine();
 
-                int saldo = lagerpost?.Amount ?? 0;
+                
 
                 if (val == "1")
                 {
